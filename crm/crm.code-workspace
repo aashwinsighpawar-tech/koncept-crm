@@ -1,0 +1,19 @@
+{
+	"folders": [
+		{
+			"path": "."
+		},
+		{
+			"path": "../frames"
+		},
+		{
+			"path": "../n8n"
+		},
+		{
+			"path": "../node_modules"
+		},
+		{
+			"path": "../server"
+		}
+	]
+}

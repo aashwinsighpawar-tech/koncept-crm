@@ -1,0 +1,120 @@
+{
+  "name": "Koncept Philosophy — Website Consultation to CRM Lead",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "koncept-consultation",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "id": "kp-webhook-trigger",
+      "name": "Website Consultation Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 300],
+      "webhookId": "koncept-consultation"
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = $input.first().json;\nconst payload = raw.body && typeof raw.body === 'object' ? raw.body : raw;\n\nconst name = String(payload.name || '').trim();\nconst email = String(payload.email || '').trim().toLowerCase();\nlet phone = String(payload.phone || '').trim();\nconst digits = phone.replace(/\\D/g, '');\nif (digits.length === 10) {\n  phone = '+91' + digits;\n} else if (digits.length === 11 && digits.startsWith('0')) {\n  phone = '+91' + digits.slice(1);\n} else if (digits.length === 12 && digits.startsWith('91')) {\n  phone = '+' + digits;\n}\nconst goal = String(payload.goal || 'Start a SIP').trim();\nconst isAdult = payload.is_adult === true || payload.is_adult === 'true';\n\n// Today's date in IST (YYYY-MM-DD)\nconst istNow = new Date(Date.now() + 5.5 * 60 * 60 * 1000);\nconst todayIst = istNow.toISOString().slice(0, 10);\n\nconst interestLevel = digits.length >= 10 ? 'Hot' : 'Warm';\nconst notes = `Website consultation booked via n8n (${payload.pageUrl || 'index.html'}) · Mobile: ${phone} · Goal: ${goal} · Age 18+ confirmed`;\n\nreturn [{\n  json: {\n    name,\n    email,\n    phone,\n    goal,\n    is_adult: isAdult,\n    lead_source: 'Website',\n    interest_level: interestLevel,\n    follow_up_date: todayIst,\n    notes,\n    n8n_execution_id: $execution.id || 'manual'\n  }\n}];"
+      },
+      "id": "kp-normalize-lead",
+      "name": "Normalize Consultation Lead",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [500, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ ($env.CRM_BASE_URL || 'http://localhost:3000') + '/api/leads/webhook' }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-n8n-webhook-secret",
+              "value": "={{ $env.CRM_WEBHOOK_SECRET || 'REPLACE_WITH_CRM_WEBHOOK_SECRET' }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ {\n  name: $json.name,\n  email: $json.email,\n  phone: $json.phone,\n  goal: $json.goal,\n  is_adult: $json.is_adult,\n  lead_source: $json.lead_source,\n  interest_level: $json.interest_level,\n  follow_up_date: $json.follow_up_date,\n  notes: $json.notes,\n  n8n_execution_id: $json.n8n_execution_id\n} }}",
+        "options": {}
+      },
+      "id": "kp-crm-http",
+      "name": "Add Lead in Koncept CRM",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [760, 300]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ {\n  ok: true,\n  via: 'n8n',\n  id: $json.id,\n  phone: $json.lead ? $json.lead.phone : $json.phone,\n  message: $json.message || 'Consultation request added to CRM via n8n.'\n} }}",
+        "options": {
+          "responseCode": 201
+        }
+      },
+      "id": "kp-respond-webhook",
+      "name": "Respond to Website",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [1020, 300]
+    }
+  ],
+  "connections": {
+    "Website Consultation Webhook": {
+      "main": [
+        [
+          {
+            "node": "Normalize Consultation Lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Consultation Lead": {
+      "main": [
+        [
+          {
+            "node": "Add Lead in Koncept CRM",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add Lead in Koncept CRM": {
+      "main": [
+        [
+          {
+            "node": "Respond to Website",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "1",
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "tags": [
+    {
+      "name": "Koncept Philosophy"
+    },
+    {
+      "name": "CRM Lead Automation"
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+import React from 'react';
+
+const TONE_MAP = {
+  Active: 'badge-pos',
+  Verified: 'badge-pos',
+  Completed: 'badge-pos',
+  Converted: 'badge-pos',
+  Delivered: 'badge-pos',
+  Hot: 'badge-neg',
+  Urgent: 'badge-neg',
+  Overdue: 'badge-neg',
+  Rejected: 'badge-neg',
+  'Failed/Bounced': 'badge-neg',
+  Stopped: 'badge-neg',
+  'Requires Attention': 'badge-neg',
+  'Ending Soon': 'badge-warn',
+  Pending: 'badge-warn',
+  Paused: 'badge-warn',
+  Warm: 'badge-warn',
+  'Follow-up Required': 'badge-warn',
+  'To Do': 'badge-info',
+  'Submitted for Review': 'badge-warn',
+  'Rejected / Rework Required': 'badge-neg',
+  Cancelled: 'badge-neutral',
+  'Under Review': 'badge-info',
+  Scheduled: 'badge-info',
+  'In Progress': 'badge-info',
+  New: 'badge-info',
+  Interested: 'badge-info',
+  Contacted: 'badge-info',
+  Ended: 'badge-neutral',
+  Inactive: 'badge-neutral',
+  inactive: 'badge-neutral',
+  active: 'badge-pos',
+  Cold: 'badge-neutral',
+  'Not Contacted': 'badge-warn',
+  'Not Interested': 'badge-neutral',
+  Dormant: 'badge-warn',
+  Exited: 'badge-neutral',
+  Prospect: 'badge-info',
+  'Half Done': 'badge-info',
+  Done: 'badge-pos',
+  Stuck: 'badge-neg',
+  'Needs more info': 'badge-warn',
+  'Will follow up': 'badge-info',
+  'No response': 'badge-neg',
+  CRITICAL: 'badge-neg',
+  HIGH: 'badge-warn',
+  MEDIUM: 'badge-info',
+  LOW: 'badge-neutral'
+};
+
+export function StatusBadge({ value }) {
+  const cls = TONE_MAP[value] || 'badge-neutral';
+  return <span className={`badge ${cls}`}>{value || '—'}</span>;
+}

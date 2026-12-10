@@ -1,0 +1,12 @@
+node_modules/
+crm/node_modules/
+crm/dist/
+.env
+server/storage/
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.log
